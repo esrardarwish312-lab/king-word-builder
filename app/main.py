@@ -93,34 +93,13 @@ class KingWordBuilder(App):
             seen.add(name)
             groups[len(name)].append(name)
 
-        headings = {
-            'English': (
-                f'FOUND: {len(seen)} WORDS',
-                lambda n: f'{n} LETTER WORDS'
-            ),
-            'پښتو': (
-                f'ټول موندل شوي لغتونه: {len(seen)}',
-                lambda n: f'{n} توريز لغتونه'
-            ),
-            'دری': (
-                f'تعداد کل لغات: {len(seen)}',
-                lambda n: f'کلمات {n} حرفی'
-            )
-        }
-
-        total, group_title = headings.get(
-            language, headings['English']
-        )
-
-        lines = [total, '']
+        lines = []
 
         for size in sorted(groups):
-            words = sorted(groups[size])
-            lines.append(group_title(size))
-            lines.append(' • '.join(words))
+            lines.extend(sorted(groups[size]))
             lines.append('')
 
-        self.root.ids.result.text = '\n'.join(lines)
+        self.root.ids.result.text = '\n'.join(lines).strip()
 
 
 if __name__ == "__main__":
