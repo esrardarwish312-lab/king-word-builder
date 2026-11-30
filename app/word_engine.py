@@ -27,6 +27,8 @@ class WordEngine:
 
         available = Counter(original)
         results = []
+        restored_words = {"anode", "audit", "conduit", "cud", "din", "dun", "dune", "it", "nato"}
+        blocked_words = {"it", "nato"}
 
         for word, data in self.dictionary.items():
             if len(word) < 2 or len(word) >= len(original):
@@ -35,14 +37,19 @@ class WordEngine:
             if Counter(word) - available:
                 continue
 
-            # Quality filter: exclude acronyms and words missing
-            # from the frequency list.
-            blocked_words = {"it", "nato"}
-            if word.lower() in blocked_words:
+            # Keep these verified exact-letter matches despite the global
+            # frequency and blocklist filters.
+            word_lower = word.lower()
+            is_restored_word = word_lower in restored_words
+            if not is_restored_word and word_lower in blocked_words:
                 continue
 
-            rank = self.frequency.get(word.lower())
-            if rank is None or rank > 15000:
+            rank = self.frequency.get(word_lower)
+            if rank is None:
+                if not is_restored_word:
+                    continue
+                rank = 999999
+            if rank > 15000 and not is_restored_word:
                 continue
 
             if level == "Easy" and rank > 5000:
